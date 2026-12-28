@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b0d24 url("background.jpg") center / cover no-repeat fixed;
+    color: #fff;
+  }
+  pre {
+    margin: 0;
+    padding: 16px 0;
+    font-family: Consolas, Menlo, "DejaVu Sans Mono", monospace;
+    font-weight: bold;
+    line-height: 1.1;
+    text-shadow: 0 0 5px #6cf;
+  }
+  a, .word { color: #ffd23f; text-shadow: 0 0 6px #f80; text-decoration: none; }
+  a:hover, a:focus { background: #ffd23f; color: #000; text-shadow: none; }
+</style>
+</head>
+<body>
+
+<pre id="art" aria-label="2026"></pre>
+
+<script>
+const WORDS = [
+  ["WEEWRWER",  ""],
+  ["WEEWRWER", ""],
+  ["WEEWRWER",   ""],
+  ["WEEWRWER",    ""],
+  ["WEEWRWER",  ""],
+  ["WEEWRWER",   "https://github.com"],
+];
+
+const FILL =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
+  "ÄÖÜß" +
+  "ĄĆĘŁŃÓŚŹŻ" +
+  "БГДЖЗИЙЛПФЦЧШЩЪЫЭЮЯ" +
+  "ҐЄІЇ" +
+  "0123456789@#$%&*+=?!<>{}[]/~^";
+
+const NOISE = Array.from({ length: 5000 }, () => FILL[Math.floor(Math.random() * FILL.length)]);
+
+const SIZE = 1;
+
+const DIGITS = {
+  "2": ["  #####  "," ##   ## ","      ## ","    ###  ","  ###    "," ##      "," ####### "],
+  "0": ["  #####  "," ##   ## "," ##   ## "," ##   ## "," ##   ## "," ##   ## ","  #####  "],
+  "6": ["  #####  "," ##      "," ##      "," ######  "," ##   ## "," ##   ## ","  #####  "]
+};
+
+function draw() {
+  const lines = innerHeight > innerWidth ? ["20", "26"] : ["2026"];
+
+  const grid = [];
+  lines.forEach(function (text, n) {
+    if (n) grid.push([], []);
+    for (let row = 0; row < 7; row++) {
+      const line = [...text].map(d => [...DIGITS[d][row]].map(c => c.repeat(4)).join("")).join("  ");
+      for (let k = 0; k < 3; k++) grid.push([...line]);
+    }
+  });
+  const cols = Math.max(...grid.map(l => l.length));
+
+  const runs = [];
+  grid.forEach(function (line, y) {
+    for (let x = 0; x < line.length; x++) {
+      if (line[x] !== "#") continue;
+      let end = x;
+      while (line[end] === "#") end++;
+      runs.push({ y: y, x: x, len: end - x });
+      x = end;
+    }
+  });
+
+  const placed = {};
+  const busy = new Set();
+  WORDS.forEach(function (item, i) {
+    const word = item[0];
+    const target = (i + 0.5) / WORDS.length * runs.length;
+    let best = -1;
+    runs.forEach(function (run, j) {
+      if (busy.has(j) || run.len < word.length) return;
+      if (best < 0 || Math.abs(j - target) < Math.abs(best - target)) best = j;
+    });
+    if (best < 0) return;
+    busy.add(best);
+    const run = runs[best];
+    const x = run.x + Math.floor((run.len - word.length) / 2);
+    placed[run.y + ":" + x] = item;
+  });
+
+  const art = document.getElementById("art");
+  art.textContent = "";
+  let k = 0;
+  grid.forEach(function (line, y) {
+    let text = "";
+    for (let x = 0; x < line.length; x++) {
+      const item = placed[y + ":" + x];
+      if (item) {
+        const word = item[0], url = item[1];
+        const el = document.createElement(url ? "a" : "span");
+        el.textContent = word;
+        if (url) { el.href = url; el.target = "_blank"; el.rel = "noopener"; }
+        else el.className = "word";
+        art.append(text, el);
+        text = "";
+        x += word.length - 1;
+      } else {
+        text += line[x] === "#" ? NOISE[k++ % NOISE.length] : " ";
+      }
+    }
+    art.append(text + "\n");
+  });
+
+  art.style.fontSize = Math.min(innerWidth * 0.94 / (cols * 0.62), 16) * SIZE + "px";
+}
+
+draw();
+addEventListener("resize", draw);
+</script>
+</body>
+</html>
