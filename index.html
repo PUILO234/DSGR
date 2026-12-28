@@ -24,6 +24,7 @@
   }
   a, .word { color: #ffd23f; text-shadow: 0 0 6px #f80; text-decoration: none; }
   a:hover, a:focus { background: #ffd23f; color: #000; text-shadow: none; }
+  a.hidden, a.hidden:hover, a.hidden:focus { background: none; color: inherit; text-shadow: inherit; }
 </style>
 </head>
 <body>
@@ -32,12 +33,13 @@
 
 <script>
 const WORDS = [
-  ["WEEWRWER",  ""],
-  ["WEEWRWER", ""],
-  ["WEEWRWER",   ""],
-  ["WEEWRWER",    ""],
-  ["WEEWRWER",  "https://bit.ly/4ulwCHo"],
-  ["WEEWRWER",   ""],
+  ["YOUTUBE",  ""],
+  ["TELEGRAM", ""],
+  ["TIKTOK",   ""],
+  ["INSTA",    ""],
+  ["DISCORD",  ""],
+  ["GITHUB",   "https://github.com"],
+  ["ESPAGROS", "", "hidden"],
 ];
 
 const FILL =
@@ -112,6 +114,7 @@ function draw() {
         el.textContent = word;
         if (url) { el.href = url; el.target = "_blank"; el.rel = "noopener"; }
         else el.className = "word";
+        if (item[2]) el.className = item[2];
         art.append(text, el);
         text = "";
         x += word.length - 1;
